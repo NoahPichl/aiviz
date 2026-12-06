@@ -83,3 +83,44 @@ Sample size: start with **100 windows per group** (≈600 total, stratified, max
 8. **kNN comparison**: neighbour-purity bars and kNN-predicted vs. true MASE (representation vs. feature space). (H3)
 9. **Counterfactual response curves** (input slope → output slope, amplitude in → out), diff on/off. (H4)
 
+## 2. Results
+
+Executed in [team_blue/phase2.ipynb](/home/noah/aiviz/team_blue/phase2.ipynb). Behaviour groups use the short-term windows of the TIME benchmark, with 100 windows per group (switch_fail: 50). Each contrast compares fail and ok windows within the same dataset, so dataset effects do not drive the comparison.
+
+### 2.1 Hypothesis outcomes
+
+| Hypothesis | Outcome | Main evidence |
+|---|---|---|
+| Step 0: rule-based differencing (`tta_diff`) explains the failures | **Rejected** | Fires on 1.6 % of windows; MASE 0.429 vs 0.430 with/without; at most 6 % of any failure group is flagged. |
+| H1: failures rely only on recent patches | **Not supported as one claim** | Integrated Gradients (IG) gives less recency for failures (level −0.084, p = 0.002; error −0.106, p = 0.002). SHAP and LIME give more recency for slope (SHAP +0.052, p = 0.003; LIME +0.061, p = 0.027). The methods disagree in sign. |
+| H2: failures are less trend-driven, more noise-driven | **Supported for trend windows** | STL trend share of the level attribution 0.78 vs 0.85 (p = 0.012); trend share of width 0.11 vs 0.23 (p = 0.007); residual share of slope 0.42 vs 0.24 (p = 0.007). Switch and ACF tests are underpowered. |
+| H3: failures form a distinct region of the representation | **Partly supported** | Switch AUC up to 0.95 (layers 6–9); ACF up to 0.87 (layer 7); calibration up to 0.74 (layer 4); trend only about 0.58. kNN purity peaks at layer 8 (0.40 vs 0.23 base rate). |
+| H4: counterfactuals reproduce the failures | **Supported for trend onset** | A recent ramp starting 4H before the end is ignored in trend windows (pass-through about 0), but adopted in season and switch windows (0.44 to 0.52). A global ramp is followed fully (0.87, or 1.0 with differencing on). |
+
+### 2.2 What the results show
+
+- **Direction at the output (direction table).** `trend_fail` has a steeper history than `trend_ok` (abs slope 0.36 vs 0.17), but its truth moves about five times as far (2.24 vs 0.45). The forecast reverts toward the mean in 51 % of windows vs 50 %, so mean reversion (F5) is not supported. `switch_fail` jumps 0.93 scale units away from the last observation at the first step, then stays flat (abs forecast slope 0.07). `overconf` has the largest truth drift (2.65) and an 80 % interval coverage of 0.06, i.e. the interval almost never contains the truth.
+- **Representation probes.** The forecast slope becomes linearly readable toward the output (R² 0.18 at layer 4, 0.38 at layer 12). The historical OLS slope is only weakly readable (R² about −0.04 at layer 12, max about 0.10). Its out-of-fold predicted medians still differ by group: 0.19 in `trend_ok` vs 0.08 in `trend_fail`. Only this contrast is interpretable, because the probe's scale does not match the observed medians. The trend history is encoded less clearly in failing windows.
+- **Memory.** At mLSTM block 10, gate memory is 0.344 for `trend_fail` and 0.331 for `trend_ok`, both above `season_ok` and `calibrated` (about 0.19 to 0.23). The difference inside the trend pair is small, so memory tracks the input type, not failure.
+- **Level shifts (cached run `cf_level.parquet`; figure in notebook cell 37).** At lags ≤ 0.3H, the median adoption (share of the shift the forecast follows) is 0.58 for `overconf`, vs 0.79 for `calibrated` and 0.75 for `season_ok`; `switch_fail` is at 0.61. Median interval width ratio is 3.0 at short lags vs 1.6 at longer lags, pooled across groups.
+- **AR residual experiment.** MASE is lowest at φ = −0.9 (0.55) and about 0.7 otherwise. The synthetic setting does not reproduce the F1 negative-ACF failures, so F1 is probably confounded with other series properties.
+
+### 2.3 Synthesis
+
+1. **Trend failures are late-onset, unanticipated drift.** The model under-weights a trend that starts near the end of the context. The representation does not separate these windows from successful ones, so the failure is not a distinct region of the space.
+2. **Switch and ACF failures are visible mid-stack.** They are linearly separable at layers 6–9.
+3. **Overconfidence goes with large drift and weak adoption of level shifts.**
+
+### 2.4 Caveats
+
+- **Multiple comparisons.** About 48 attribution tests are uncorrected. The smallest p-values (about 0.002) would not survive Bonferroni correction. Treat attribution results as hypothesis-generating.
+- **Small groups.** `switch_fail` has 50 windows over 7 datasets. Its paired within-dataset tests have only 5 usable datasets, so the smallest possible Wilcoxon p-value is 0.0625.
+- **Method dependence.** Attribution profiles agree weakly between methods (LIME–SHAP 0.70 for slope, 0.27 to 0.36 for other targets). Claims about recency need a sign that holds in at least two methods.
+- **Cached results.** The level-shift and AR counterfactual numbers come from the cached run in `output/phase2/` (`cf_level.parquet`, `cf_ar.parquet`), not from the final notebook execution. Re-run them before quoting them as final.
+
+### 2.5 Open points
+
+- Confirm the level-shift numbers against the notebook figure (cell 37), since they come from the cache.
+- Multiple-comparison correction, if the team wants confirmatory claims.
+- Test whether the F1 negative-ACF failures reproduce on real series with controlled ACF.
+
