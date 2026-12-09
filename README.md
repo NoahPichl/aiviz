@@ -24,6 +24,7 @@ Huggingface: <https://huggingface.co/datasets/Real-TSF/TIME>
 
 ## Structure
 
+```txt
 ├── README.md
 ├── TIME                       <-- Repo for TIME Benchmark
 ├── agent.md
@@ -32,12 +33,14 @@ Huggingface: <https://huggingface.co/datasets/Real-TSF/TIME>
 ├── data                       <-- Model Wights and Data
 ├── getting_startet.ipynb
 ├── output                    <-- Cached Results and Plots
+├── presentation.pdf          <-- Final Presentation Slides
 ├── pyproject.toml
 ├── team-info.json
 ├── team_blue                 <-- Team Folder from Noah Pichler and Florian Ploder
 ├── team_red                  <-- Team Folder from Tobias Barcik and Nicola-Anastasia Steopan
 ├── uv.lock
 └── workload.json
+```
 
 ## Pairs
 
