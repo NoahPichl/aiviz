@@ -24,6 +24,7 @@ Huggingface: <https://huggingface.co/datasets/Real-TSF/TIME>
 
 ## Structure
 
+```txt
 ├── README.md
 ├── TIME                       <-- Repo for TIME Benchmark
 ├── agent.md
@@ -38,6 +39,7 @@ Huggingface: <https://huggingface.co/datasets/Real-TSF/TIME>
 ├── team_red                  <-- Team Folder from Tobias Barcik and Nicola-Anastasia Steopan
 ├── uv.lock
 └── workload.json
+```
 
 ## Pairs
 
