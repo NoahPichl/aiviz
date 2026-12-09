@@ -33,6 +33,7 @@ Huggingface: <https://huggingface.co/datasets/Real-TSF/TIME>
 ├── data                       <-- Model Wights and Data
 ├── getting_startet.ipynb
 ├── output                    <-- Cached Results and Plots
+├── presentation.pdf          <-- Final Presentation Slides
 ├── pyproject.toml
 ├── team-info.json
 ├── team_blue                 <-- Team Folder from Noah Pichler and Florian Ploder
